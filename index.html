@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostest - Restaurant Seating Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Hostest - Restaurant Seating Manager</h1>
+            <div class="header-stats">
+                <span class="stat">Tables: <span id="totalTables">0</span></span>
+                <span class="stat">Available: <span id="availableTables">0</span></span>
+                <span class="stat">Occupied: <span id="occupiedTables">0</span></span>
+                <span class="stat">Reserved: <span id="reservedTables">0</span></span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="panel">
+                    <h2>Table Management</h2>
+                    <div class="button-group">
+                        <button id="addTableBtn" class="btn btn-primary">➕ Add Table</button>
+                        <button id="editModeBtn" class="btn btn-secondary">✏️ Edit Mode</button>
+                        <button id="clearAllBtn" class="btn btn-danger">🗑️ Clear All</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Add New Table</h2>
+                    <form id="tableForm">
+                        <div class="form-group">
+                            <label for="tableName">Table Name:</label>
+                            <input type="text" id="tableName" placeholder="e.g., T1, A5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tableCapacity">Capacity:</label>
+                            <input type="number" id="tableCapacity" min="1" max="20" value="4" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tableShape">Shape:</label>
+                            <select id="tableShape">
+                                <option value="circle">Circle</option>
+                                <option value="square">Square</option>
+                                <option value="rectangle">Rectangle</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">Create Table</button>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h2>Reservations</h2>
+                    <form id="reservationForm">
+                        <div class="form-group">
+                            <label for="guestName">Guest Name:</label>
+                            <input type="text" id="guestName" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="partySize">Party Size:</label>
+                            <input type="number" id="partySize" min="1" max="20" value="2" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reservationTime">Time:</label>
+                            <input type="time" id="reservationTime" required>
+                        </div>
+                        <button type="submit" class="btn btn-info">Add Reservation</button>
+                    </form>
+                    <div id="reservationList" class="reservation-list"></div>
+                </div>
+
+                <div class="panel">
+                    <h2>Legend</h2>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #4CAF50;"></span>
+                            <span>Available</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #f44336;"></span>
+                            <span>Occupied</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #FF9800;"></span>
+                            <span>Reserved</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #9C27B0;"></span>
+                            <span>Selected</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="canvas-area">
+                <div class="canvas-header">
+                    <h2>Restaurant Floor Plan</h2>
+                    <div class="canvas-controls">
+                        <button id="zoomInBtn" class="btn btn-small">🔍+</button>
+                        <button id="zoomOutBtn" class="btn btn-small">🔍-</button>
+                        <button id="resetViewBtn" class="btn btn-small">↺ Reset View</button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="restaurantCanvas"></canvas>
+                </div>
+                <div class="canvas-instructions">
+                    💡 <strong>Instructions:</strong> Click on a table to select it. Right-click for quick actions menu. Drag tables to reposition them.
+                </div>
+            </main>
+
+            <aside class="details-panel">
+                <div class="panel" id="tableDetails">
+                    <h2>Table Details</h2>
+                    <div id="tableInfo" class="table-info">
+                        <p class="placeholder">Select a table to view details</p>
+                    </div>
+                </div>
+
+                <div class="panel" id="tableActions" style="display: none;">
+                    <h2>Quick Actions</h2>
+                    <div class="button-group vertical">
+                        <button id="seatGuestsBtn" class="btn btn-primary">👥 Seat Guests</button>
+                        <button id="reserveTableBtn" class="btn btn-warning">📅 Reserve</button>
+                        <button id="startTimerBtn" class="btn btn-info">⏱️ Start Timer</button>
+                        <button id="clearTableBtn" class="btn btn-success">✅ Clear Table</button>
+                        <button id="deleteTableBtn" class="btn btn-danger">🗑️ Delete Table</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modal for seating guests -->
+    <div id="seatGuestsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Seat Guests</h2>
+            <form id="seatGuestsForm">
+                <div class="form-group">
+                    <label for="modalGuestName">Guest Name:</label>
+                    <input type="text" id="modalGuestName" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalPartySize">Party Size:</label>
+                    <input type="number" id="modalPartySize" min="1" max="20" value="2" required>
+                </div>
+                <div class="form-group">
+                    <label for="estimatedDuration">Estimated Duration (minutes):</label>
+                    <input type="number" id="estimatedDuration" min="15" max="300" value="60" step="15">
+                </div>
+                <button type="submit" class="btn btn-primary">Confirm Seating</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" data-action="seat">👥 Seat Guests</div>
+        <div class="context-menu-item" data-action="reserve">📅 Reserve</div>
+        <div class="context-menu-item" data-action="timer">⏱️ Start Timer</div>
+        <div class="context-menu-item" data-action="clear">✅ Clear Table</div>
+        <hr>
+        <div class="context-menu-item" data-action="delete">🗑️ Delete</div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
